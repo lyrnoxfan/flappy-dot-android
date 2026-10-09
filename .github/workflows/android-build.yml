@@ -49,10 +49,10 @@ jobs:
           ASSET_DIR="app/src/main/assets/www/assets"
           mkdir -p "$ASSET_DIR"
           curl --fail --location --retry 3 --retry-delay 2 \
-            "https://raw.githubusercontent.com/xxxooooxxx/flappy-dot/main/assets/hand-top.png" \
+            "https://flappy-dot.pages.dev/assets/hand-top.png" \
             --output "$ASSET_DIR/hand-top.png"
           curl --fail --location --retry 3 --retry-delay 2 \
-            "https://raw.githubusercontent.com/xxxooooxxx/flappy-dot/main/assets/hand-bottom.png" \
+            "https://flappy-dot.pages.dev/assets/hand-bottom.png" \
             --output "$ASSET_DIR/hand-bottom.png"
           python3 - <<'PY'
           from pathlib import Path
