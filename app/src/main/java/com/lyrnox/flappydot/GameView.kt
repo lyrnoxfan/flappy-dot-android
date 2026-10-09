@@ -224,8 +224,9 @@ class GameView @JvmOverloads constructor(
 
     private fun circleHitWall(cx: Float, cy: Float, r: Float,
                              wx: Float, wy: Float, ww: Float, wh: Float): Boolean {
-        val nx = wx.coerceIn(cx, wx + ww)
-        val ny = wy.coerceIn(cy, wy + wh)
+        // 把圆心钳制到矩形范围内再测距（注意 coerceIn 参数顺序：被钳制的值在前）
+        val nx = cx.coerceIn(wx, wx + ww)
+        val ny = cy.coerceIn(wy, wy + wh)
         return (cx - nx) * (cx - nx) + (cy - ny) * (cy - ny) < r * r
     }
 
