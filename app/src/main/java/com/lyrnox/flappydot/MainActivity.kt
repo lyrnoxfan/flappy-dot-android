@@ -1,86 +1,54 @@
 package com.lyrnox.flappydot
 
+import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
-import java.io.File
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 
+/**
+ * 老雅快跳 —— WebView 方案：直接跑网站版同一套代码（本地文件，离线可用），
+ * 玩法、手感、画面与 https://flappy-dot.pages.dev 像素级一致。
+ */
 class MainActivity : Activity() {
 
+    private lateinit var webView: WebView
+
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val crashFile = File(filesDir, "last_crash.txt")
-        // 上次崩溃过：直接展示堆栈，不进游戏
-        if (crashFile.exists()) {
-            showCrashReport(crashFile)
-            return
+        webView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true // localStorage 存最佳成绩
+            settings.allowFileAccess = true // file:// 读取本地素材
+            settings.mediaPlaybackRequiresUserGesture = false // 跳跃音效跟手
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.setSupportZoom(false)
+            settings.displayZoomControls = false
+            settings.builtInZoomControls = false
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            isLongClickable = false
+            setOnLongClickListener { true } // 禁长按菜单
+            webViewClient = WebViewClient() // 链接不出 App
         }
-        installCrashHandler(crashFile)
-        setContentView(GameView(this))
-    }
-
-    /** 捕获未处理异常写文件，下次启动展示 */
-    private fun installCrashHandler(crashFile: File) {
-        val default = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            try {
-                crashFile.writeText(Log.getStackTraceString(e))
-            } catch (_: Exception) { }
-            default?.uncaughtException(t, e)
-        }
-    }
-
-    private fun showCrashReport(crashFile: File) {
-        val trace = try { crashFile.readText() } catch (_: Exception) { "(读取失败)" }
-        val title = TextView(this).apply {
-            text = "上次启动崩溃了，堆栈如下："
-            textSize = 16f
-            setPadding(24, 32, 24, 8)
-        }
-        val traceView = TextView(this).apply {
-            text = trace
-            textSize = 11f
-            setTextIsSelectable(true)
-            setPadding(24, 8, 24, 24)
-        }
-        val copyBtn = Button(this).apply {
-            text = "复制堆栈发给开发者"
-            setOnClickListener {
-                val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("crash", trace))
-                text = "已复制，去粘贴吧"
-            }
-        }
-        val clearBtn = Button(this).apply {
-            text = "清除并进入游戏"
-            setOnClickListener {
-                crashFile.delete()
-                recreate()
-            }
-        }
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(title)
-            addView(copyBtn)
-            addView(clearBtn)
-            addView(ScrollView(this@MainActivity).apply { addView(traceView) })
-        }
-        setContentView(layout)
+        setContentView(webView)
+        webView.loadUrl("file:///android_asset/www/index.html")
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
+    }
+
+    override fun onBackPressed() {
+        // 游戏内无历史栈，直接退出
+        super.onBackPressed()
     }
 
     private fun hideSystemBars() {

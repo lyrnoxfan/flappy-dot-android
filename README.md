@@ -1,14 +1,18 @@
-# 老雅快跳 · Android 原生版
+# 老雅快跳 · Android 版
 
-整蛊小游戏「老雅快跳」的原生 Android 实现，玩法与网页版一致：
+整蛊小游戏「老雅快跳」的 Android 实现。
 
-- 点按屏幕 / 上扑，大头受重力下落
-- 两只手从右向左滚动，穿过缝隙 +1
-- 碰手 / 落地即死，结算显示逃脱次数与本地最佳（SharedPreferences）
-- 右侧粉色手机纯装饰：自己飞，不跟跳，无碰撞
-- 云 + 樱花花瓣背景，跟随系统深浅色切换主题
-- 跳跃音效：哒哒哒（SoundPool）
-- **纯离线**：所有素材打包在 APK 内，不申请任何权限
+## 技术方案（v1.1.0 起）
+
+WebView 加载本地打包的网站版同一套代码（`app/src/main/assets/www/`，与
+https://github.com/xxxooooxxx/flappy-dot 仓库的 `index.html` + `assets/` 一致），
+玩法、手感、画面与网页版像素级一致。曾用纯原生 Canvas 实现（GameView.kt，
+v1.0.x），手感与网站版有差距且出过闪退 bug，已按用户要求整体替换为 WebView 方案。
+
+- **纯离线**：HTML/图片/音频全打包在 APK 内，不申请任何权限，无网络请求
+- 最佳成绩存 WebView localStorage（`domStorageEnabled`）
+- 跳跃音效 `mediaPlaybackRequiresUserGesture = false`，跟手
+- 禁长按菜单、禁缩放，沉浸式全屏
 
 包名 `com.lyrnox.flappydot`，仓库与 APK 保持私有（含朋友肖像素材）。
 
@@ -23,3 +27,7 @@ export ANDROID_HOME=~/workspace/apk-build/android-sdk
 ```
 
 签名用固定 keystore `~/workspace/apk-build/lyrnox-debug.keystore`（与其他自家 App 同一签名，可覆盖安装）。
+
+## 同步网站版更新
+
+网站版有更新时，把新版 `index.html` 和 `assets/` 拷进 `app/src/main/assets/www/` 即可。
