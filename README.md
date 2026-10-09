@@ -14,26 +14,19 @@ Android 使用 WebView 加载本地打包的网页代码，游戏无需网络即
 
 ## 网页同步记录（2026-10-09）
 
-Android 内嵌的 app/src/main/assets/www/index.html 已同步自网页仓库
+Android 内嵌的 `app/src/main/assets/www/index.html` 已同步自网页仓库
 [xxxooooxxx/flappy-dot](https://github.com/xxxooooxxx/flappy-dot)，源码快照对应网页仓库提交
 [7097efd](https://github.com/xxxooooxxx/flappy-dot/commit/7097efd84b2b4debfc30f837f864dd5b0631e994)。
 
-已同步的内容包括新版首页视觉、成绩结算卡片、最近成绩显示、逐步加速、短屏幕适配、输入事件修复和减少动态效果偏好支持。
-
-资源状态：
-- head.png、phone.png、grass.png、flap.mp3 与网页源仓库的文件一致。
-- hand-top.png 和 hand-bottom.png 仍为 Android 仓库现有版本；网页仓库中的这两张 PNG 已更新，但本次未能安全取得完整的新版二进制文件。因此这两处手形墙素材暂时存在视觉差异，游戏仍可离线正常加载。
+新版首页视觉、成绩结算卡片、最近成绩显示、逐步加速、短屏幕适配和输入事件修复均已同步。
+构建工作流会从网页仓库同步最新的 `hand-top.png` 与 `hand-bottom.png`，并将更新提交回 Android 仓库。
 
 ## 构建
 
-在具备 Android SDK、JDK 17、Gradle 9.7.1 以及项目约定的 keystore 的环境中执行：
+GitHub Actions 会在推送到 `main` 后自动构建 Debug APK，并将 APK 保存为工作流 artifact；也可以在 Actions 页面手动触发构建。
 
-    export GRADLE_USER_HOME=/home/hatch/.gradle
-    export _JAVA_OPTIONS="-Djava.net.preferIPv4Stack=true"
-    export JAVA_HOME=~/workspace/apk-build/jdk-17.0.20.1+1
-    export ANDROID_HOME=~/workspace/apk-build/android-sdk
-    ~/workspace/apk-build/gradle-9.7.1/bin/gradle assembleDebug
+本地构建环境需要 JDK 17、Android SDK（API 36）和 Gradle 9.7.1：
 
-签名使用固定 keystore ~/workspace/apk-build/lyrnox-debug.keystore（与其他自家 App 同一签名，可覆盖安装）。
+    gradle assembleDebug
 
-当前版本：5.3.0（versionCode 8）。
+当前应用版本：5.2.0（versionCode 8）。
