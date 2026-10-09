@@ -78,10 +78,18 @@
     background: transparent; color: var(--accent);
     border: 2px solid var(--card-border); box-shadow: none;
   }
+
+  #btn-mute {
+    position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 20;
+    width: 44px; height: 44px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,.65); font-size: 22px; cursor: pointer;
+    touch-action: manipulation; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  }
 </style>
 </head>
 <body oncontextmenu="return false">
 <canvas id="game"></canvas>
+<button id="btn-mute" aria-label="静音切换">🔊</button>
 
 <div id="title-screen" class="overlay">
   <div class="floaties" aria-hidden="true">
@@ -305,12 +313,17 @@ loadImg(ASSETS.grass, img => grassImage = img);
 
 /* ---------- 跳跃音效 ---------- */
 let flapSound = null;
+let muted = false;
+try { muted = localStorage.getItem("flappy-dot-muted") === "1"; } catch (e) {}
+function renderMuteBtn() {
+  document.getElementById("btn-mute").textContent = muted ? "🔇" : "🔊";
+}
 try {
   flapSound = new Audio(ASSETS.flap);
   flapSound.preload = "auto";
 } catch (e) { /* 不支持音频就静默 */ }
 function playFlap() {
-  if (!flapSound) return;
+  if (!flapSound || muted) return;
   try {
     flapSound.currentTime = 0; // 连点时从头播，跟手
     const p = flapSound.play();
@@ -570,6 +583,13 @@ window.addEventListener("keydown", (e) => {
 
 document.getElementById("title-screen").addEventListener("pointerdown", (e) => { e.stopPropagation(); onPress(); });
 document.getElementById("btn-retry").addEventListener("pointerdown", (e) => { e.stopPropagation(); startGame(); });
+document.getElementById("btn-mute").addEventListener("pointerdown", (e) => {
+  e.stopPropagation(); // 点按钮不触发跳跃
+  muted = !muted;
+  try { localStorage.setItem("flappy-dot-muted", muted ? "1" : "0"); } catch (err) {}
+  renderMuteBtn();
+});
+renderMuteBtn();
 document.getElementById("btn-home").addEventListener("pointerdown", (e) => {
   e.stopPropagation();
   state = "title";
