@@ -8,10 +8,10 @@ android {
 
     defaultConfig {
         applicationId = "com.lyrnox.flappydot"
-        minSdk = 26
+        minSdk = 28 // Android 9 起，覆盖用户要求的 9–17
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     buildTypes {
