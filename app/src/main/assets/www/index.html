@@ -122,6 +122,30 @@
 </div>
 
 <script>
+/* 错误上报（必须在主脚本之前）：捕获报错并显示在屏幕上，方便截图定位 */
+window.__gameErrors = [];
+window.__gameStarted = false;
+window.onerror = function (msg, src, line, col) {
+  window.__gameErrors.push(String(msg) + " @" + line + ":" + col);
+  showGameError();
+  return false;
+};
+function showGameError() {
+  var d = document.getElementById("error-overlay");
+  if (!d) {
+    d = document.createElement("div");
+    d.id = "error-overlay";
+    d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff0f0;border:1px solid #e88;border-radius:8px;padding:8px;font-size:11px;color:#a00;word-break:break-all;";
+    document.body.appendChild(d);
+  }
+  d.textContent = "游戏出错了，截图发开发者：" + window.__gameErrors.join(" | ");
+  d.style.display = "block";
+}
+setTimeout(function () {
+  if (!window.__gameStarted) showGameError();
+}, 4000);
+</script>
+<script>
 "use strict";
 /* ============================================================
    ★ 换皮区 ★ —— 想换鸟、换墙、换颜色、换文案，只改这一块。
@@ -426,7 +450,8 @@ const WALL_W = 74;
 let state = "title";   // title | playing | dead
 let birdY, birdV, walls, score, best, trail, frame;
 
-best = parseInt(localStorage.getItem("flappy-dot-best") || "0", 10);
+try { best = parseInt(localStorage.getItem("flappy-dot-best") || "0", 10); } catch (e) { best = 0; }
+if (isNaN(best)) best = 0;
 
 function gapSize() { return Math.max(170, H * 0.28); } // 大头需要稍宽的缝
 function spacing()  { return Math.max(250, W * 0.62); }
@@ -463,7 +488,7 @@ function startGame() {
 
 function die() {
   state = "dead";
-  if (score > best) { best = score; localStorage.setItem("flappy-dot-best", String(best)); }
+  if (score > best) { best = score; try { localStorage.setItem("flappy-dot-best", String(best)); } catch (e) {} }
   document.getElementById("final-score").textContent = score;
   document.getElementById("best-score").textContent = best;
   setTimeout(() => document.getElementById("gameover-screen").classList.remove("hidden"), 350);
@@ -598,6 +623,7 @@ document.getElementById("btn-home").addEventListener("pointerdown", (e) => {
 });
 
 reset();
+window.__gameStarted = true;
 requestAnimationFrame(loop);
 </script>
 </body>
