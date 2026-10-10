@@ -18,10 +18,10 @@
     background: var(--bg); color: var(--ink);
     -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
   }
-  #game { position: fixed; inset: 0; display: block; touch-action: none; }
+  #game { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: block; touch-action: none; }
 
   .overlay {
-    position: fixed; inset: 0; z-index: 10;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; padding: 24px; cursor: pointer; touch-action: manipulation;
   }
@@ -49,7 +49,7 @@
   }
   #title-screen p { margin-top: 20px; font-size: clamp(16px, 4.5vw, 22px); opacity: .85; position: relative; z-index: 1; }
 
-  .floaties { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .floaties { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; }
   .floaties span {
     position: absolute; color: var(--accent); opacity: .35;
     animation: floaty 7s ease-in-out infinite;
