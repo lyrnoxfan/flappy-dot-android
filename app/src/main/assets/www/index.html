@@ -18,10 +18,10 @@
     background: var(--bg); color: var(--ink);
     -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
   }
-  #game { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: block; touch-action: none; }
+  #game { position: fixed; inset: 0; display: block; touch-action: none; }
 
   .overlay {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10;
+    position: fixed; inset: 0; z-index: 10;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; padding: 24px; cursor: pointer; touch-action: manipulation;
   }
@@ -49,7 +49,7 @@
   }
   #title-screen p { margin-top: 20px; font-size: clamp(16px, 4.5vw, 22px); opacity: .85; position: relative; z-index: 1; }
 
-  .floaties { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+  .floaties { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .floaties span {
     position: absolute; color: var(--accent); opacity: .35;
     animation: floaty 7s ease-in-out infinite;
@@ -89,7 +89,6 @@
 </head>
 <body oncontextmenu="return false">
 <canvas id="game"></canvas>
-<div id="ver-badge" style="position:fixed;top:2px;left:6px;z-index:99;font-size:9px;color:#999;opacity:.6;">v5.2.1</div>
 <button id="btn-mute" aria-label="静音切换">🔊</button>
 
 <div id="title-screen" class="overlay">
@@ -122,46 +121,6 @@
   </div>
 </div>
 
-<script>
-/* 错误上报（必须在主脚本之前）：捕获报错并显示在屏幕上，方便截图定位 */
-window.__gameErrors = [];
-window.__gameStarted = false;
-window.onerror = function (msg, src, line, col) {
-  window.__gameErrors.push(String(msg) + " @" + line + ":" + col);
-  showGameError();
-  return false;
-};
-function showGameError() {
-  var d = document.getElementById("error-overlay");
-  if (!d) {
-    d = document.createElement("div");
-    d.id = "error-overlay";
-    d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff0f0;border:1px solid #e88;border-radius:8px;padding:8px;font-size:11px;color:#a00;word-break:break-all;";
-    document.body.appendChild(d);
-  }
-  d.textContent = "游戏出错了，截图发开发者：" + window.__gameErrors.join(" | ");
-  d.style.display = "block";
-}
-setTimeout(function () {
-  if (!window.__gameStarted) { showGameError(); return; }
-  // 诊断：标题层是否可见
-  try {
-    var t = document.getElementById("title-screen");
-    var r = t.getBoundingClientRect();
-    var cs = getComputedStyle(t);
-    var c = document.getElementById("game");
-    var info = "diag: titleRect=" + Math.round(r.width) + "x" + Math.round(r.height) +
-      " display=" + cs.display + " visibility=" + cs.visibility +
-      " opacity=" + cs.opacity +
-      " | canvas=" + c.width + "x" + c.height +
-      " | state=" + (window.__gameState || "?") +
-      " | ua=" + navigator.userAgent.slice(-40);
-    window.__gameErrors.push(info);
-    // 标题不可见时才显示诊断框
-    if (r.width === 0 || r.height === 0 || cs.display === "none") showGameError();
-  } catch (e) { window.__gameErrors.push("diagFail:" + e.message); showGameError(); }
-}, 4000);
-</script>
 <script>
 "use strict";
 /* ============================================================
@@ -467,8 +426,7 @@ const WALL_W = 74;
 let state = "title";   // title | playing | dead
 let birdY, birdV, walls, score, best, trail, frame;
 
-try { best = parseInt(localStorage.getItem("flappy-dot-best") || "0", 10); } catch (e) { best = 0; }
-if (isNaN(best)) best = 0;
+best = parseInt(localStorage.getItem("flappy-dot-best") || "0", 10);
 
 function gapSize() { return Math.max(170, H * 0.28); } // 大头需要稍宽的缝
 function spacing()  { return Math.max(250, W * 0.62); }
@@ -505,7 +463,7 @@ function startGame() {
 
 function die() {
   state = "dead";
-  if (score > best) { best = score; try { localStorage.setItem("flappy-dot-best", String(best)); } catch (e) {} }
+  if (score > best) { best = score; localStorage.setItem("flappy-dot-best", String(best)); }
   document.getElementById("final-score").textContent = score;
   document.getElementById("best-score").textContent = best;
   setTimeout(() => document.getElementById("gameover-screen").classList.remove("hidden"), 350);
@@ -553,9 +511,7 @@ function loop(now) {
   }
 
   render();
-  window.__gameState = state;
-setInterval(function () { window.__gameState = state; }, 1000);
-requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 
 /* ---------- 渲染 ---------- */
@@ -642,9 +598,6 @@ document.getElementById("btn-home").addEventListener("pointerdown", (e) => {
 });
 
 reset();
-window.__gameStarted = true; window.__gameState = state;
-window.__gameState = state;
-setInterval(function () { window.__gameState = state; }, 1000);
 requestAnimationFrame(loop);
 </script>
 </body>
