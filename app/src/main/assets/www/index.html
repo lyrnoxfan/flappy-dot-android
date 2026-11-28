@@ -426,7 +426,11 @@ const WALL_W = 74;
 let state = "title";   // title | playing | dead
 let birdY, birdV, walls, score, best, trail, frame;
 
-best = parseInt(localStorage.getItem("flappy-dot-best") || "0", 10);
+try {
+  // 读取最佳成绩：存储不可用或值被写坏时回退到 0，避免整个脚本在初始化阶段抛错
+  const savedBest = parseInt(localStorage.getItem("flappy-dot-best") || "0", 10);
+  best = Number.isFinite(savedBest) && savedBest > 0 ? savedBest : 0;
+} catch (e) { best = 0; }
 
 function gapSize() { return Math.max(170, H * 0.28); } // 大头需要稍宽的缝
 function spacing()  { return Math.max(250, W * 0.62); }
@@ -463,7 +467,7 @@ function startGame() {
 
 function die() {
   state = "dead";
-  if (score > best) { best = score; localStorage.setItem("flappy-dot-best", String(best)); }
+  if (score > best) { best = score; try { localStorage.setItem("flappy-dot-best", String(best)); } catch (e) {} }
   document.getElementById("final-score").textContent = score;
   document.getElementById("best-score").textContent = best;
   setTimeout(() => document.getElementById("gameover-screen").classList.remove("hidden"), 350);
@@ -593,6 +597,7 @@ renderMuteBtn();
 document.getElementById("btn-home").addEventListener("pointerdown", (e) => {
   e.stopPropagation();
   state = "title";
+  reset(); // 清空上一局的墙面与轨迹，否则会残留在标题画面（render 每帧都画 walls）
   document.getElementById("gameover-screen").classList.add("hidden");
   document.getElementById("title-screen").classList.remove("hidden");
 });

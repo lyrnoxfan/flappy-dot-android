@@ -5,6 +5,7 @@ import android.app.Activity
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.webkit.WebSettings
@@ -49,6 +50,15 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         // 游戏内无历史栈，直接退出
         super.onBackPressed()
+    }
+
+    override fun onDestroy() {
+        // 释放 WebView，避免 Activity 销毁后仍持有上下文造成内存泄漏
+        if (::webView.isInitialized) {
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView.destroy()
+        }
+        super.onDestroy()
     }
 
     private fun hideSystemBars() {
